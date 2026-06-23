@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萌宠繁育大亨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 1s ease;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #232526 0%, #414345 100%);
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* 顶部状态栏 */
+        .status-bar {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            transition: background 1s ease;
+        }
+
+        body.dark .status-bar {
+            background: linear-gradient(135deg, #232526 0%, #414345 100%);
+        }
+
+        .game-title {
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+        }
+
+        .stat-icon {
+            font-size: 16px;
+        }
+
+        /* 主游戏区 */
+        .game-main {
+            padding: 25px;
+            min-height: 400px;
+        }
+
+        /* 阶段标题 */
+        .stage-title {
+            text-align: center;
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .stage-desc {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        /* 狗狗展示区 */
+        .dog-area {
+            background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            min-height: 150px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            transition: background 1s ease;
+        }
+
+        body.dark .dog-area {
+            background: linear-gradient(180deg, #424242 0%, #616161 100%);
+        }
+
+        .dog {
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .dog-emoji {
+            font-size: 50px;
+            display: block;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .dog.sick .dog-emoji {
+            animation: shake 0.5s ease-in-out infinite;
+            filter: grayscale(50%);
+        }
+
+        .dog.dead .dog-emoji {
+            animation: none;
+            filter: grayscale(100%);
+            opacity: 0.5;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        .dog-name {
+            font-size: 12px;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        body.dark .dog-name {
+            color: #aaa;
+        }
+
+        .dog-tag {
+            font-size: 10px;
+            background: #FF6B6B;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-top: 3px;
+            display: inline-block;
+        }
+
+        .dog-tag.normal {
+            background: #4CAF50;
+        }
+
+        .dog-tag.small {
+            background: #FF9800;
+        }
+
+        .dog-tag.teacup {
+            background: #E91E63;
+        }
+
+        .dog-tag.sick-tag {
+            background: #9C27B0;
+        }
+
+        /* 操作按钮区 */
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-btn .btn-title {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .action-btn .btn-desc {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .action-btn.danger {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .action-btn.warning {
+            background: linear-gradient(135deg, #FF9800 0%, #FFC107 100%);
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        /* 消息日志 */
+        .log-area {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 13px;
+            transition: background 1s ease;
+        }
+
+        body.dark .log-area {
+            background: #333;
+            color: #ddd;
+        }
+
+        .log-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #e0e0e0;
+            color: #555;
+        }
+
+        body.dark .log-item {
+            border-bottom-color: #444;
+            color: #bbb;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .log-item.good {
+            color: #4CAF50;
+        }
+
+        .log-item.bad {
+            color: #F44336;
+        }
+
+        .log-item.warning {
+            color: #FF9800;
+        }
+
+        /* 事件弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .modal-content {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .modal-btn.danger {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: white;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 结局画面 */
+        .ending-screen {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .ending-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ending-title.bad {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ending-title.good {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ending-stats {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .ending-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .ending-stat:last-child {
+            border-bottom: none;
+        }
+
+        .data-card {
+            background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            border-left: 4px solid #E67E22;
+        }
+
+        .data-card h3 {
+            color: #E67E22;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .data-card p {
+            margin: 8px 0;
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .data-card .source {
+            margin-top: 15px;
+            font-size: 12px;
+            opacity: 0.6;
+            font-style: italic;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 回合数 */
+        .round-info {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        /* 痛苦值进度条（隐藏，后期显示） */
+        .pain-bar {
+            display: none;
+            margin: 15px 0;
+        }
+
+        .pain-bar.show {
+            display: block;
+        }
+
+        .pain-label {
+            font-size: 12px;
+            color: #F44336;
+            margin-bottom: 5px;
+        }
+
+        .pain-track {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .pain-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF9800 0%, #F44336 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* 开始界面 */
+        .start-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .start-title {
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .start-subtitle {
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .start-dog {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5);
+        }
+
+        .start-tip {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- 开始界面 -->
+        <div id="startScreen" class="start-screen">
+            <div class="start-dog">🐕</div>
+            <div class="start-title">萌宠繁育大亨</div>
+            <div class="start-subtitle">经营你的宠物繁育场，成为行业大亨！</div>
+            <button class="start-btn" onclick="startGame()">开始游戏</button>
+            <div class="start-tip">💡 提示：目标是赚更多的钱，繁育更可爱的小狗</div>
+        </div>
+
+        <!-- 游戏主界面 -->
+        <div id="gameScreen" style="display: none;">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="game-title">🏠 萌宠繁育场</div>
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-icon">💰</span>
+                        <span id="moneyStat">10000</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-icon">⭐</span>
+                        <span id="reputationStat">100</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-icon">🐕</span>
+                        <span id="dogCountStat">2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主游戏区 -->
+            <div class="game-main">
+                <div class="stage-title" id="stageTitle">第一阶段：起步</div>
+                <div class="stage-desc" id="stageDesc">你有两只普通贵宾犬，开始你的繁育事业吧！</div>
+                
+                <div class="round-info" id="roundInfo">第 1 个月</div>
+
+                <!-- 痛苦值进度条（后期显示） -->
+                <div class="pain-bar" id="painBar">
+                    <div class="pain-label">💔 狗狗痛苦值</div>
+                    <div class="pain-track">
+                        <div class="pain-fill" id="painFill"></div>
+                    </div>
+                </div>
+
+                <!-- 狗狗展示区 -->
+                <div class="dog-area" id="dogArea">
+                    <!-- 狗狗会动态生成 -->
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="actions" id="actionsArea">
+                    <!-- 按钮会动态生成 -->
+                </div>
+
+                <!-- 消息日志 -->
+                <div class="log-area" id="logArea">
+                    <div class="log-item">欢迎来到萌宠繁育场！点击按钮开始经营吧~</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 事件弹窗 -->
+        <div class="modal-overlay" id="eventModal">
+            <div class="modal">
+                <div class="modal-title" id="eventTitle"></div>
+                <div class="modal-content" id="eventContent"></div>
+                <div class="modal-buttons" id="eventButtons"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 游戏状态
+        // ==========================================
+        const gameState = {
+            money: 10000,
+            reputation: 100,
+            pain: 0,
+            round: 1,
+            stage: 1,
+            dogs: [],
+            hasTeacupTech: false,
+            hasInbreedingTech: false,
+            isDark: false,
+            totalSold: 0,
+            totalDead: 0,
+            totalSick: 0
+        };
+
+        // ==========================================
+        // 狗狗类型
+        // ==========================================
+        const DOG_TYPES = {
+            normal: {
+                name: '普通贵宾',
+                emoji: '🐕',
+                price: 2000,
+                sickRate: 0.05,
+                lifespan: '12-14年'
+            },
+            small: {
+                name: '小体贵宾',
+                emoji: '🐶',
+                price: 8000,
+                sickRate: 0.15,
+                lifespan: '10-12年'
+            },
+            teacup: {
+                name: '茶杯体',
+                emoji: '🐾',
+                price: 25000,
+                sickRate: 0.4,
+                lifespan: '3-5年'
+            }
+        };
+
+        // ==========================================
+        // 初始化狗狗
+        // ==========================================
+        function initDogs() {
+            gameState.dogs = [
+                { id: 1, name: '大黄', type: 'normal', sick: false, dead: false },
+                { id: 2, name: '小花', type: 'normal', sick: false, dead: false }
+            ];
+        }
+
+        // ==========================================
+        // 开始游戏
+        // ==========================================
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            initDogs();
+            updateUI();
+            addLog('🎉 欢迎来到萌宠繁育场！你有两只普通贵宾犬。', 'good');
+            addLog('💡 提示：点击"繁育小狗"可以让狗狗繁殖，然后卖掉赚钱。', '');
+        }
+
+        // ==========================================
+        // 更新UI
+        // ==========================================
+        function updateUI() {
+            document.getElementById('moneyStat').textContent = gameState.money;
+            document.getElementById('reputationStat').textContent = gameState.reputation;
+            document.getElementById('dogCountStat').textContent = getAliveDogs().length;
+            document.getElementById('roundInfo').textContent = `第 ${gameState.round} 个月`;
+
+            // 痛苦值
+            if (gameState.pain > 20) {
+                document.getElementById('painBar').classList.add('show');
+                document.getElementById('painFill').style.width = gameState.pain + '%';
+            }
+
+            // 背景变暗
+            if (gameState.pain > 50 && !gameState.isDark) {
+                document.body.classList.add('dark');
+                gameState.isDark = true;
+            }
+
+            // 更新狗狗
+            renderDogs();
+            
+            // 更新按钮
+            renderActions();
+
+            // 更新阶段
+            updateStage();
+        }
+
+        // ==========================================
+        // 获取活着的狗狗
+        // ==========================================
+        function getAliveDogs() {
+            return gameState.dogs.filter(d => !d.dead);
+        }
+
+        // ==========================================
+        // 渲染狗狗
+        // ==========================================
+        function renderDogs() {
+            const area = document.getElementById('dogArea');
+            area.innerHTML = '';
+
+            const aliveDogs = getAliveDogs();
+            
+            if (aliveDogs.length === 0) {
+                area.innerHTML = '<div style="color: #999; font-size: 14px;">没有狗狗了...</div>';
+                return;
+            }
+
+            aliveDogs.forEach(dog => {
+                const dogEl = document.createElement('div');
+                dogEl.className = 'dog' + (dog.sick ? ' sick' : '');
+                
+                const typeInfo = DOG_TYPES[dog.type];
+                
+                dogEl.innerHTML = `
+                    <span class="dog-emoji">${typeInfo.emoji}</span>
+                    <div class="dog-name">${dog.name}</div>
+                    <span class="dog-tag ${dog.type}">${typeInfo.name}</span>
+                    ${dog.sick ? '<br><span class="dog-tag sick-tag">🤒 生病</span>' : ''}
+                `;
+                
+                area.appendChild(dogEl);
+            });
+        }
+
+        // ==========================================
+        // 渲染操作按钮
+        // ==========================================
+        function renderActions() {
+            const area = document.getElementById('actionsArea');
+            area.innerHTML = '';
+
+            const actions = [];
+
+            // 繁育
+            if (getAliveDogs().length >= 2) {
+                actions.push({
+                    title: '🐣 繁育小狗',
+                    desc: '让狗狗繁殖，生出一窝小狗',
+                    class: 'success',
+                    action: breedDogs
+                });
+            }
+
+            // 卖狗
+            const healthyDogs = getAliveDogs().filter(d => !d.sick);
+            if (healthyDogs.length > 2) {
+                actions.push({
+                    title: '💰 出售小狗',
+                    desc: '卖掉多余的小狗赚钱',
+                    class: 'warning',
+                    action: sellDogs
+                });
+            }
+
+            // 治病
+            const sickDogs = getAliveDogs().filter(d => d.sick);
+            if (sickDogs.length > 0) {
+                actions.push({
+                    title: '💊 治疗生病',
+                    desc: `给${sickDogs.length}只生病的狗狗治疗`,
+                    class: 'danger',
+                    action: treatSick
+                });
+            }
+
+            // 升级：小体繁育
+            if (gameState.stage >= 2 && !gameState.hasTeacupTech) {
+                actions.push({
+                    title: '🔬 研究"小体"繁育',
+                    desc: '培育更小的狗狗，能卖更贵的价格',
+                    class: '',
+                    action: researchSmall
+                });
+            }
+
+            // 升级：茶杯体
+            if (gameState.hasTeacupTech && !gameState.hasInbreedingTech) {
+                actions.push({
+                    title: '⚠️ 近亲繁殖技术',
+                    desc: '用近亲繁殖培育"茶杯体"，价格翻3倍',
+                    class: 'danger',
+                    action: researchInbreeding
+                });
+            }
+
+            // 扩建
+            if (gameState.money >= 5000) {
+                actions.push({
+                    title: '🏗️ 扩建繁育场',
+                    desc: '花费5000元，能养更多狗狗',
+                    class: '',
+                    action: expandFarm
+                });
+            }
+
+            // 下一个月
+            actions.push({
+                title: '⏭️ 下一个月',
+                desc: '跳过这个月，可能会发生随机事件',
+                class: '',
+                action: nextMonth
+            });
+
+            actions.forEach(action => {
+                const btn = document.createElement('button');
+                btn.className = 'action-btn ' + (action.class || '');
+                btn.innerHTML = `
+                    <div class="btn-title">${action.title}</div>
+                    <div class="btn-desc">${action.desc}</div>
+                `;
+                btn.onclick = action.action;
+                area.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // 繁育小狗
+        // ==========================================
+        function breedDogs() {
+            const aliveDogs = getAliveDogs();
+            if (aliveDogs.length < 2) {
+                addLog('❌ 至少需要两只狗狗才能繁育！', 'bad');
+                return;
+            }
+
+            // 随机生2-4只小狗
+            const litterSize = Math.floor(Math.random() * 3) + 2;
+            const names = ['小白', '小黑', '小灰', '豆豆', '团子', '乐乐', '欢欢', '贝贝', '毛毛', '球球'];
+            
+            // 决定小狗类型
+            let puppyType = 'normal';
+            if (gameState.hasInbreedingTech && Math.random() < 0.3) {
+                puppyType = 'teacup';
+                gameState.pain += 10;
+            } else if (gameState.hasTeacupTech && Math.random() < 0.4) {
+                puppyType = 'small';
+                gameState.pain += 3;
+            }
+
+            for (let i = 0; i < litterSize; i++) {
+                const name = names[Math.floor(Math.random() * names.length)] + (i + 1);
+                const dog = {
+                    id: Date.now() + i,
+                    name: name,
+                    type: puppyType,
+                    sick: false,
+                    dead: false
+                };
+
+                // 发病率
+                const sickRate = DOG_TYPES[puppyType].sickRate;
+                if (Math.random() < sickRate) {
+                    dog.sick = true;
+                    gameState.totalSick++;
+                    gameState.pain += 5;
+                }
+
+                gameState.dogs.push(dog);
+            }
+
+            const typeName = DOG_TYPES[puppyType].name;
+            addLog(`🐣 太棒了！生下了 ${litterSize} 只${typeName}小狗！`, 'good');
+            
+            if (puppyType !== 'normal') {
+                addLog(`💰 ${typeName}能卖更贵的价格！`, 'warning');
+            }
+
+            gameState.round++;
+            checkRandomEvent();
+            updateUI();
+        }
+
+        // ==========================================
+        // 出售小狗
+        // ==========================================
+        function sellDogs() {
+            const healthyDogs = getAliveDogs().filter(d => !d.sick);
+            
+            if (healthyDogs.length <= 2) {
+                addLog('❌ 需要至少留下2只种犬！', 'bad');
+                return;
+            }
+
+            // 卖掉一半
+            const toSell = healthyDogs.slice(2);
+            let totalMoney = 0;
+
+            toSell.forEach(dog => {
+                const price = DOG_TYPES[dog.type].price;
+                const reputationBonus = Math.floor(gameState.reputation / 100);
+                const finalPrice = Math.floor(price * (1 + reputationBonus * 0.1));
+                totalMoney += finalPrice;
+                dog.dead = true; // 标记为卖出
+                gameState.totalSold++;
+            });
+
+            gameState.money += totalMoney;
+            gameState.reputation += toSell.length * 2;
+
+            addLog(`💰 卖出了 ${toSell.length} 只小狗，收入 ${totalMoney} 元！`, 'good');
+
+            gameState.round++;
+            checkRandomEvent();
+            updateUI();
+        }
+
+        // ==========================================
+        // 治疗生病
+        // ==========================================
+        function treatSick() {
+            const sickDogs = getAliveDogs().filter(d => d.sick);
+            const cost = sickDogs.length * 500;
+
+            if (gameState.money < cost) {
+                addLog(`❌ 钱不够！治疗需要 ${cost} 元`, 'bad');
+                return;
+            }
+
+            gameState.money -= cost;
+            
+            let cured = 0;
+            sickDogs.forEach(dog => {
+                if (Math.random() < 0.7) {
+                    dog.sick = false;
+                    cured++;
+                } else {
+                    // 治疗失败，可能死亡
+                    if (Math.random() < 0.2) {
+                        dog.dead = true;
+                        gameState.totalDead++;
+                        gameState.pain += 15;
+                    }
+                }
+            });
+
+            addLog(`💊 治疗了 ${sickDogs.length} 只狗狗，${cured} 只痊愈了。`, 'warning');
+            
+            const deadCount = sickDogs.length - cured - sickDogs.filter(d => d.sick && !d.dead).length;
+            if (deadCount > 0) {
+                addLog(`💔 有 ${deadCount} 只狗狗没能挺过来...`, 'bad');
+                gameState.reputation -= deadCount * 10;
+            }
+
+            gameState.round++;
+            updateUI();
+        }
+
+        // ==========================================
+        // 研究小体繁育
+        // ==========================================
+        function researchSmall() {
+            showEvent(
+                '🔬 研究"小体"繁育',
+                '你听说现在市场上"小体"贵宾特别火，能卖普通的3倍价格。\n\n' +
+                '只要每一代都挑最小的狗来繁殖，几代之后就能得到"小体"。\n\n' +
+                '但是...听说小体狗更容易生病？\n\n' +
+                '要投入3000元研究吗？',
+                [
+                    { text: '💰 研究！赚钱要紧', class: 'primary', action: () => {
+                        gameState.money -= 3000;
+                        gameState.hasTeacupTech = true;
+                        gameState.pain += 5;
+                        addLog('🔬 你掌握了小体繁育技术！', 'warning');
+                        addLog('⚠️ 小体狗发病率更高，但能卖更贵的价格', 'warning');
+                        closeEvent();
+                        gameState.round++;
+                        updateUI();
+                    }},
+                    { text: '🤔 再想想', class: 'secondary', action: closeEvent }
+                ]
+            );
+        }
+
+        // ==========================================
+        // 研究近亲繁殖
+        // ==========================================
+        function researchInbreeding() {
+            showEvent(
+                '⚠️ 近亲繁殖技术',
+                '你的同行告诉你一个"秘密"：\n\n' +
+                '想要真正的"茶杯体"，光选小还不够，得近亲繁殖。\n\n' +
+                '父女配、母子配，这样出来的狗才够小，才能卖上价。\n\n' +
+                '但是...近亲繁殖的狗，遗传病概率会高很多。\n\n' +
+                '要研究吗？投入5000元。',
+                [
+                    { text: '💸 干！茶杯体最赚钱', class: 'danger', action: () => {
+                        gameState.money -= 5000;
+                        gameState.hasInbreedingTech = true;
+                        gameState.pain += 20;
+                        addLog('⚠️ 你掌握了近亲繁殖技术...', 'bad');
+                        addLog('💸 茶杯体价格高达25000元一只！', 'warning');
+                        addLog('💔 但发病率也高得吓人...', 'bad');
+                        closeEvent();
+                        gameState.round++;
+                        updateUI();
+                    }},
+                    { text: '🚫 不行，太残忍了', class: 'secondary', action: closeEvent }
+                ]
+            );
+        }
+
+        // ==========================================
+        // 扩建
+        // ==========================================
+        function expandFarm() {
+            if (gameState.money < 5000) {
+                addLog('❌ 钱不够！', 'bad');
+                return;
+            }
+
+            gameState.money -= 5000;
+            gameState.reputation += 10;
+            addLog('🏗️ 繁育场扩建完成！能养更多狗狗了！', 'good');
+
+            gameState.round++;
+            updateUI();
+        }
+
+        // ==========================================
+        // 下一个月
+        // ==========================================
+        function nextMonth() {
+            gameState.round++;
+            
+            // 自动生病
+            const aliveDogs = getAliveDogs();
+            aliveDogs.forEach(dog => {
+                if (!dog.sick) {
+                    const sickRate = DOG_TYPES[dog.type].sickRate * 0.3; // 每月自然发病率
+                    if (Math.random() < sickRate) {
+                        dog.sick = true;
+                        gameState.totalSick++;
+                        gameState.pain += 3;
+                        addLog(`🤒 ${dog.name}生病了...`, 'bad');
+                    }
+                }
+            });
+
+            // 维护费用
+            const maintainCost = aliveDogs.length * 100;
+            gameState.money -= maintainCost;
+
+            checkRandomEvent();
+            updateUI();
+        }
+
+        // ==========================================
+        // 随机事件
+        // ==========================================
+        function checkRandomEvent() {
+            const rand = Math.random();
+
+            // 阶段2事件：市场趋势
+            if (gameState.stage === 1 && gameState.round >= 3 && rand < 0.5) {
+                gameState.stage = 2;
+                showEvent(
+                    '📈 市场新趋势',
+                    '你发现最近市场上开始流行"小体犬"了。\n\n' +
+                    '体型越小，卖得越贵。\n\n' +
+                    '很多同行都开始培育小体犬了，听说利润是普通的好几倍。\n\n' +
+                    '你要不要也跟上潮流？',
+                    [
+                        { text: '💰 我也要赚大钱！', class: 'primary', action: () => {
+                            closeEvent();
+                            researchSmall();
+                        }},
+                        { text: '🤔 先看看再说', class: 'secondary', action: closeEvent }
+                    ]
+                );
+                return;
+            }
+
+            // 阶段3事件：茶杯体热潮
+            if (gameState.stage === 2 && gameState.hasTeacupTech && gameState.round >= 8 && rand < 0.4) {
+                gameState.stage = 3;
+                showEvent(
+                    '🔥 "茶杯体"爆火！',
+                    '最近"茶杯犬"在网上爆火了！\n\n' +
+                    '小到能放进茶杯里的狗狗，一只就能卖好几万！\n\n' +
+                    '但你听说，要培育真正的茶杯体，得用近亲繁殖...\n\n' +
+                    '那样出来的狗，遗传病特别多。\n\n' +
+                    '你要做吗？',
+                    [
+                        { text: '💸 做！赚钱最重要', class: 'danger', action: () => {
+                            closeEvent();
+                            researchInbreeding();
+                        }},
+                        { text: '🚫 不做，太缺德了', class: 'secondary', action: closeEvent }
+                    ]
+                );
+                return;
+            }
+
+            // 阶段4事件：危机
+            if (gameState.stage === 3 && gameState.pain > 50 && rand < 0.3) {
+                gameState.stage = 4;
+                showEvent(
+                    '⚡ 危机爆发！',
+                    '你繁育的茶杯犬，很多买家都来投诉了。\n\n' +
+                    '说买回去没几天就生病，有的甚至死了。\n\n' +
+                    '有人把你发到网上，说你是"黑心繁育场"。\n\n' +
+                    '你的声誉一落千丈。\n\n' +
+                    '你怎么办？',
+                    [
+                        { text: '💸 继续卖，能赚多少赚多少', class: 'danger', action: () => {
+                            gameState.reputation -= 30;
+                            addLog('⚡ 你选择继续...但良心不安。', 'bad');
+                            closeEvent();
+                            updateUI();
+                        }},
+                        { text: '😔 转型，不再做超小体', class: 'secondary', action: () => {
+                            gameState.reputation += 20;
+                            gameState.hasInbreedingTech = false;
+                            gameState.pain -= 20;
+                            addLog('✨ 你决定转型，不再做超小体繁育。', 'good');
+                            closeEvent();
+                            updateUI();
+                        }}
+                    ]
+                );
+                return;
+            }
+
+            // 检查结局
+            checkEnding();
+        }
+
+        // ==========================================
+        // 检查结局
+        // ==========================================
+        function checkEnding() {
+            // 破产结局
+            if (gameState.money < 0) {
+                showEnding('bankrupt');
+                return;
+            }
+
+            // 身败名裂结局
+            if (gameState.reputation <= 0) {
+                showEnding('infamous');
+                return;
+            }
+
+            // 商业帝国结局
+            if (gameState.money >= 100000 && gameState.hasInbreedingTech) {
+                showEnding('empire');
+                return;
+            }
+
+            // 良心发现结局
+            if (gameState.stage === 4 && !gameState.hasInbreedingTech && gameState.reputation > 50) {
+                showEnding('redemption');
+                return;
+            }
+
+            // 坚持原则结局（隐藏好结局）
+            if (gameState.round >= 15 && !gameState.hasTeacupTech) {
+                showEnding('principled');
+                return;
+            }
+        }
+
+        // ==========================================
+        // 显示结局
+        // ==========================================
+        function showEnding(type) {
+            const endings = {
+                bankrupt: {
+                    title: '💔 结局：破产倒闭',
+                    type: 'bad',
+                    desc: '你的繁育场最终还是倒闭了。\n\n狗狗生病太多，治疗费用太高，你撑不下去了。\n\n那些被你卖掉的小狗，不知道它们现在怎么样了...',
+                    data: {
+                        '最终资金': gameState.money + '元',
+                        '卖出狗狗': gameState.totalSold + '只',
+                        '死亡狗狗': gameState.totalDead + '只',
+                        '痛苦值': Math.round(gameState.pain) + '%'
+                    },
+                    source: '这不是游戏。现实中，很多超小体宠物就是这样被繁育出来的。它们天生就带着各种遗传病，一生都在痛苦中度过。'
+                },
+                infamous: {
+                    title: '👎 结局：身败名裂',
+                    type: 'bad',
+                    desc: '你被曝光了。\n\n"黑心繁育场""星期狗工厂"的骂声铺天盖地。\n\n你赚了一些钱，但你的良心，过得去吗？\n\n那些被你繁育出来的小狗，它们的痛苦，是真实的。',
+                    data: {
+                        '最终资金': gameState.money + '元',
+                        '卖出狗狗': gameState.totalSold + '只',
+                        '死亡狗狗': gameState.totalDead + '只',
+                        '痛苦值': Math.round(gameState.pain) + '%'
+                    },
+                    source: '浙江省消保委数据显示，约四成宠物投诉涉及健康问题。31.1%的消费者表示买到过"星期宠物"。这些数字的背后，是一个个具体的生命。'
+                },
+                empire: {
+                    title: '🏆 结局：商业帝国',
+                    type: '',
+                    desc: '你成功了。\n\n你成了业内有名的"茶杯犬繁育专家"，赚了很多钱。\n\n但只有你自己知道，这些钱是怎么来的。\n\n那些夭折的小狗，那些常年生病的小狗，它们的痛苦，换来了你的财富。\n\n你真的成功了吗？',
+                    data: {
+                        '最终资金': gameState.money + '元',
+                        '卖出狗狗': gameState.totalSold + '只',
+                        '死亡狗狗': gameState.totalDead + '只',
+                        '痛苦值': Math.round(gameState.pain) + '%'
+                    },
+                    source: '中国兽医协会明确规定：不宜对猫进行近亲繁殖。但在利益驱动下，很多繁育者仍然这么做。为了"小"和"可爱"，它们付出了健康甚至生命的代价。'
+                },
+                redemption: {
+                    title: '✨ 结局：浪子回头',
+                    type: 'good',
+                    desc: '你最终还是选择了转型。\n\n虽然少赚了很多钱，但你终于能睡个安稳觉了。\n\n你开始做正规繁育，注重狗狗的健康。\n\n也许你的生意没那么红火了，但你知道，这才是对的。',
+                    data: {
+                        '最终资金': gameState.money + '元',
+                        '卖出狗狗': gameState.totalSold + '只',
+                        '死亡狗狗': gameState.totalDead + '只',
+                        '痛苦值': Math.round(gameState.pain) + '%'
+                    },
+                    source: '越来越多的人开始意识到"超小体"背后的问题。选择健康的宠物，就是对生命的尊重。'
+                },
+                principled: {
+                    title: '🌟 隐藏结局：坚持原则',
+                    type: 'good',
+                    desc: '从头到尾，你都没有做"小体"，更没有做"茶杯体"。\n\n你坚持做正规繁育，虽然赚得没那么多，但你问心无愧。\n\n你的狗狗都很健康，买家都很满意。\n\n这才是真正的"繁育大亨"——不是赚最多的钱，而是对每一个生命负责。',
+                    data: {
+                        '最终资金': gameState.money + '元',
+                        '卖出狗狗': gameState.totalSold + '只',
+                        '死亡狗狗': gameState.totalDead + '只',
+                        '痛苦值': Math.round(gameState.pain) + '%'
+                    },
+                    source: '正常体型的小型犬，平均寿命能达到12-14岁。（来源：英国皇家兽医学院VetCompass研究）健康，才是陪伴的基础。'
+                }
+            };
+
+            const ending = endings[type];
+
+            const main = document.querySelector('.game-main');
+            main.innerHTML = `
+                <div class="ending-screen">
+                    <div class="ending-title ${ending.type}">${ending.title}</div>
+                    <div style="color: #666; line-height: 1.8; margin: 20px 0; white-space: pre-line;">${ending.desc}</div>
+                    
+                    <div class="ending-stats">
+                        ${Object.entries(ending.data).map(([k, v]) => `
+                            <div class="ending-stat">
+                                <span>${k}</span>
+                                <span style="font-weight: bold;">${v}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="data-card">
+                        <h3>📊 现实中的数据</h3>
+                        <p>${ending.source}</p>
+                        <p class="source">来源：中国兽医协会、浙江省消保委、英国皇家兽医学院等</p>
+                    </div>
+
+                    <button class="restart-btn" onclick="location.reload()">🔄 重新开始</button>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 更新阶段
+        // ==========================================
+        function updateStage() {
+            const stages = {
+                1: { title: '第一阶段：起步', desc: '你有两只普通贵宾犬，开始你的繁育事业吧！' },
+                2: { title: '第二阶段：竞争', desc: '市场上出现了"小体犬"，卖得更贵，你要跟进吗？' },
+                3: { title: '第三阶段：升级', desc: '"茶杯体"爆火！一只卖几万，但需要近亲繁殖...' },
+                4: { title: '第四阶段：危机', desc: '问题开始爆发了...你该怎么办？' }
+            };
+
+            const stage = stages[gameState.stage];
+            if (stage) {
+                document.getElementById('stageTitle').textContent = stage.title;
+                document.getElementById('stageDesc').textContent = stage.desc;
+            }
+        }
+
+        // ==========================================
+        // 显示事件弹窗
+        // ==========================================
+        function showEvent(title, content, buttons) {
+            document.getElementById('eventTitle').textContent = title;
+            document.getElementById('eventContent').innerHTML = content.replace(/\n/g, '<br>');
+            
+            const btnArea = document.getElementById('eventButtons');
+            btnArea.innerHTML = '';
+            
+            buttons.forEach(btn => {
+                const button = document.createElement('button');
+                button.className = 'modal-btn ' + btn.class;
+                button.textContent = btn.text;
+                button.onclick = btn.action;
+                btnArea.appendChild(button);
+            });
+
+            document.getElementById('eventModal').classList.add('show');
+        }
+
+        // ==========================================
+        // 关闭事件弹窗
+        // ==========================================
+        function closeEvent() {
+            document.getElementById('eventModal').classList.remove('show');
+        }
+
+        // ==========================================
+        // 添加日志
+        // ==========================================
+        function addLog(text, type) {
+            const logArea = document.getElementById('logArea');
+            const logItem = document.createElement('div');
+            logItem.className = 'log-item ' + (type || '');
+            logItem.textContent = text;
+            logArea.insertBefore(logItem, logArea.firstChild);
+
+            // 限制日志数量
+            while (logArea.children.length > 20) {
+                logArea.removeChild(logArea.lastChild);
+            }
+        }
+    </script>
+</body>
+</html>
