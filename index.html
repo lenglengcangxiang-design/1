@@ -1,450 +1,1483 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="referrer" content="no-referrer">
-<title>AI换脸侵权审讯对峙 | 逆转裁判完整版</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
-body{
-    background:#0a0a0a;
-    display:flex;justify-content:center;align-items:center;
-    min-height:100vh;
-    overflow:hidden;
-}
-#game-box{
-    width: min(100vw, 1200px);
-    height: calc(min(100vw, 1200px) * 0.6);
-    position:relative;
-    overflow:hidden;
-    border:3px solid #444;
-}
-#bg{
-    width:100%;height:100%;
-    object-fit:cover;
-    position:absolute;z-index:1;
-}
-.character{
-    position:absolute;bottom:0;
-    height:85%;
-    z-index:2;
-    transition:opacity 0.3s ease;
-}
-#suspect{left:2%;}
-#player{right:2%;opacity:0;}
-#intro-police{right:2%;opacity:0;}
-.life-bar{
-    position:absolute;top:12px;left:12px;
-    z-index:15;
-    font-size:clamp(14px, 2vw, 24px);
-    color:#ff3333;
-    background:rgba(0,0,0,0.6);
-    padding:6px 12px;
-    border-radius:6px;
-}
-.evidence-bar{
-    position:absolute;bottom:22%;left:12px;
-    z-index:15;
-    display:flex;gap:10px;
-}
-.evi-btn{
-    width:clamp(60px, 8vw, 90px);
-    height:clamp(35px, 5vw, 50px);
-    background:#222;border:1px solid #666;
-    color:#fff;font-size:clamp(10px,1.2vw,13px);
-    cursor:pointer;
-}
-.evi-btn:hover{border-color:#ff4444;background:#333;}
-.dialog-box{
-    position:absolute;bottom:0;left:0;right:0;
-    height:clamp(100px, 18vh, 160px);
-    background:rgba(0,0,0,0.78);
-    border-top:2px solid #666;
-    z-index:10;
-    padding:clamp(10px,2vw,16px) clamp(16px,3vw,24px);
-    cursor:pointer;
-}
-.speaker-name{
-    color:#ffd343;
-    font-size:clamp(16px, 2.2vw, 20px);
-    margin-bottom:8px;
-}
-.dialog-text{
-    color:#fff;
-    font-size:clamp(16px, 2vw, 22px);
-    line-height:1.6;
-}
-.choice-area{
-    position:absolute;top:50%;left:50%;
-    transform:translate(-50%,-50%);
-    z-index:20;
-    display:none;
-    width:90%;
-}
-.choice-btn{
-    display:block;width:min(100%, 540px);
-    padding:clamp(10px,1.5vw,14px) clamp(14px,2vw,20px);
-    margin:10px auto;
-    background:#1a1a1a;color:#eee;
-    border:2px solid #555;
-    font-size:clamp(15px,1.8vw,19px);
-    cursor:pointer;transition:0.2s;
-}
-.choice-btn:hover{
-    background:#2b2b2b;border-color:#ff4444;color:#fff;
-}
-.objection{
-    position:absolute;top:20%;left:50%;
-    transform:translate(-50%,-50%) scale(0);
-    font-size:clamp(60px, 12vw, 130px);
-    font-weight:bold;
-    color:#ff2222;text-shadow:5px 5px #000;
-    z-index:30;pointer-events:none;
-}
-.objection.show{
-    animation:shakeObjection 0.8s ease-out forwards;
-}
-@keyframes shakeObjection{
-    0%{transform:translate(-50%,-50%) scale(0.2);opacity:0;}
-    30%{transform:translate(-50%,-50%) scale(1.3);opacity:1;}
-    50%{transform:translate(-50%,-50%) scale(1) rotate(-4deg);}
-    70%{transform:translate(-50%,-50%) scale(1) rotate(4deg);}
-    100%{transform:translate(-50%,-50%) scale(1);opacity:0;}
-}
-.full-screen-modal{
-    position:absolute;inset:0;background:rgba(0,0,0,0.92);
-    z-index:50;display:none;flex-direction:column;
-    justify-content:center;align-items:center;color:#fff;text-align:center;
-    padding:4vw;
-}
-.full-screen-modal h2{
-    font-size:clamp(24px,4vw,36px);
-    color:#ffd343;margin-bottom:24px;
-}
-.full-screen-modal p{
-    font-size:clamp(16px,2vw,20px);
-    max-width:850px;line-height:1.8;margin-bottom:32px;
-}
-.modal-btn{
-    padding:clamp(10px,2vw,14px) clamp(30px,5vw,40px);
-    font-size:clamp(18px,2.2vw,22px);
-    background:#b82222;color:#fff;border:none;
-    cursor:pointer;
-}
-.modal-btn:hover{background:#dd3333;}
-.evidence-popup{
-    position:absolute;inset:0;background:rgba(0,0,0,0.88);
-    z-index:40;display:none;
-    flex-direction:column;justify-content:center;align-items:center;
-    padding:20px;
-}
-.evidence-img{
-    max-height:80vh;max-width:95%;
-    border:2px solid #777;
-}
-.close-evidence{
-    position:absolute;top:20px;right:30px;
-    color:#fff;font-size:clamp(24px,4vw,32px);
-    cursor:pointer;
-}
-@media screen and (max-width:768px){
-    .evidence-bar{bottom:26%;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI微短剧换脸侵权审讯 - 逆转裁判风格</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-panel: #16213e;
+            --gold: #c9a84c;
+            --gold-light: #e0c878;
+            --red: #c0392b;
+            --red-bright: #e74c3c;
+            --text-light: #f0e6d3;
+            --text-white: #ffffff;
+            --blue-accent: #2980b9;
+            --dialog-bg: #0d1117;
+            --option-bg: #1e2a3a;
+            --option-hover: #2a3d5c;
+            --option-correct: #1a5c2a;
+            --option-wrong: #5c1a1a;
+            --objection-red: #ff1a1a;
+            --wood: #3e2b1f;
+            --wood-light: #5c4033;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a14;
+            font-family: 'Noto Serif SC', 'SimSun', 'STSong', 'Songti SC', 'KaiTi', 'STKaiti', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 主容器 */
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, #0d1117 0%, #1a1a2e 30%, #16213e 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(201, 168, 76, 0.15), 0 0 0 3px rgba(201, 168, 76, 0.3);
+            border: 2px solid #2a1f0a;
+        }
+
+        @media (min-width: 768px) {
+            .game-container {
+                min-height: 96vh;
+                max-height: 98vh;
+                border-radius: 12px;
+                margin: 1vh auto;
+            }
+        }
+
+        /* 顶部状态栏 */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            background: linear-gradient(180deg, #1a1206 0%, #2a1a0a 100%);
+            border-bottom: 3px solid #c9a84c;
+            flex-shrink: 0;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .top-bar .title {
+            color: #e0c878;
+            font-size: clamp(0.85rem, 2vw, 1.1rem);
+            font-weight: bold;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+        .top-bar .life-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .life-dot {
+            width: clamp(16px, 3vw, 22px);
+            height: clamp(16px, 3vw, 22px);
+            border-radius: 50%;
+            background: #e74c3c;
+            border: 2px solid #ff6b6b;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.6);
+        }
+        .life-dot.lost {
+            background: #333;
+            border-color: #555;
+            box-shadow: none;
+            opacity: 0.5;
+        }
+        .round-indicator {
+            color: #f0e6d3;
+            font-size: clamp(0.7rem, 1.6vw, 0.9rem);
+            background: #1e2a3a;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #c9a84c;
+            white-space: nowrap;
+        }
+        .evidence-btn {
+            background: #c9a84c;
+            color: #1a1a2e;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: clamp(0.7rem, 1.5vw, 0.85rem);
+            letter-spacing: 1px;
+            white-space: nowrap;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .evidence-btn:hover {
+            background: #e0c878;
+            box-shadow: 0 0 20px rgba(201, 168, 76, 0.5);
+            transform: scale(1.04);
+        }
+        .evidence-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 主舞台 */
+        .main-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            min-height: 0;
+        }
+
+        /* 角色展示区 */
+        .character-zone {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            position: relative;
+            min-height: 200px;
+            padding: 10px 5px;
+            background: radial-gradient(ellipse at center bottom, rgba(201, 168, 76, 0.08) 0%, transparent 70%);
+        }
+        @media (max-width: 480px) {
+            .character-zone {
+                min-height: 150px;
+                padding: 5px 2px;
+            }
+        }
+        .character-slot {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            max-width: 45%;
+            position: relative;
+        }
+        .character-slot img {
+            max-height: clamp(150px, 35vh, 380px);
+            max-width: 100%;
+            object-fit: contain;
+            transition: all 0.4s;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.5));
+        }
+        .character-slot img.highlighted {
+            filter: drop-shadow(0 8px 30px rgba(255, 215, 0, 0.7)) brightness(1.1);
+            animation: charPulse 0.6s ease-in-out;
+        }
+        .character-slot img.shaken {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes charPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.04);
+            }
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-8px);
+            }
+            40% {
+                transform: translateX(8px);
+            }
+            60% {
+                transform: translateX(-5px);
+            }
+            80% {
+                transform: translateX(5px);
+            }
+        }
+        .character-label {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #e0c878;
+            padding: 3px 12px;
+            border-radius: 10px;
+            font-size: clamp(0.6rem, 1.3vw, 0.75rem);
+            white-space: nowrap;
+            letter-spacing: 1px;
+            border: 1px solid #c9a84c;
+        }
+        .character-slot .img-fallback {
+            width: clamp(80px, 18vw, 160px);
+            height: clamp(120px, 28vh, 280px);
+            background: linear-gradient(180deg, #2a3d5c 0%, #1a1a2e 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e0c878;
+            font-size: clamp(0.7rem, 1.5vw, 1rem);
+            text-align: center;
+            border: 2px dashed #c9a84c;
+            padding: 10px;
+        }
+
+        /* 对话框区 */
+        .dialog-area {
+            background: linear-gradient(180deg, #0d1117 0%, #111820 100%);
+            border-top: 3px solid #c9a84c;
+            padding: clamp(10px, 2vh, 16px) clamp(12px, 3vw, 20px);
+            flex-shrink: 0;
+            position: relative;
+            min-height: 80px;
+        }
+        .dialog-speaker {
+            color: #e0c878;
+            font-weight: bold;
+            font-size: clamp(0.75rem, 1.6vw, 0.9rem);
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+        .dialog-text {
+            color: #f0e6d3;
+            font-size: clamp(0.85rem, 1.8vw, 1rem);
+            line-height: 1.6;
+            letter-spacing: 0.5px;
+            min-height: 2.5em;
+            transition: all 0.3s;
+        }
+        .dialog-arrow {
+            position: absolute;
+            right: 16px;
+            bottom: 12px;
+            color: #e0c878;
+            animation: bounceArrow 1s infinite;
+            cursor: pointer;
+            font-size: 1.4rem;
+        }
+        @keyframes bounceArrow {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* 选项区 */
+        .options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px clamp(10px, 3vw, 20px) clamp(14px, 3vh, 20px);
+            flex-shrink: 0;
+        }
+        .option-btn {
+            background: #1e2a3a;
+            color: #f0e6d3;
+            border: 2px solid #3a5068;
+            padding: clamp(10px, 1.8vh, 14px) clamp(12px, 2.5vw, 18px);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: clamp(0.8rem, 1.7vw, 0.95rem);
+            text-align: left;
+            transition: all 0.25s;
+            letter-spacing: 0.5px;
+            position: relative;
+            font-family: inherit;
+            line-height: 1.4;
+        }
+        .option-btn:hover {
+            background: #2a3d5c;
+            border-color: #c9a84c;
+            box-shadow: 0 0 15px rgba(201, 168, 76, 0.3);
+            transform: translateX(3px);
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .option-btn.correct-flash {
+            background: #1a5c2a !important;
+            border-color: #4caf50 !important;
+            animation: flashGreen 0.6s;
+        }
+        .option-btn.wrong-flash {
+            background: #5c1a1a !important;
+            border-color: #e74c3c !important;
+            animation: flashRed 0.6s;
+        }
+        .option-btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        @keyframes flashGreen {
+            0%,
+            100% {
+                box-shadow: 0 0 0px rgba(76, 175, 80, 0);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(76, 175, 80, 0.8);
+            }
+        }
+        @keyframes flashRed {
+            0%,
+            100% {
+                box-shadow: 0 0 0px rgba(231, 76, 60, 0);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(231, 76, 60, 0.8);
+            }
+        }
+
+        /* 反对特效覆盖层 */
+        .objection-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.1s;
+        }
+        .objection-overlay.active {
+            opacity: 1;
+            animation: objectionFlash 0.8s ease-out forwards;
+        }
+        .objection-text {
+            font-size: clamp(3rem, 10vw, 7rem);
+            font-weight: 900;
+            color: #ff1a1a;
+            text-shadow: 0 0 40px #ff0000, 0 0 80px #ff4444, 4px 4px 0 #8b0000, -2px -2px 0 #ffffff;
+            letter-spacing: 6px;
+            transform: scale(0.3) rotate(-8deg);
+            animation: objectionBoom 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            white-space: nowrap;
+        }
+        @keyframes objectionFlash {
+            0% {
+                background: rgba(255, 0, 0, 0.6);
+            }
+            30% {
+                background: rgba(255, 0, 0, 0.1);
+            }
+            100% {
+                background: transparent;
+            }
+        }
+        @keyframes objectionBoom {
+            0% {
+                transform: scale(0.3) rotate(-8deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(2deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        /* 证物弹窗 */
+        .evidence-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .evidence-modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .evidence-modal-content {
+            background: #1a1a2e;
+            border: 3px solid #c9a84c;
+            border-radius: 12px;
+            padding: clamp(14px, 3vw, 24px);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 0 40px rgba(201, 168, 76, 0.3);
+        }
+        .evidence-modal-content h3 {
+            color: #e0c878;
+            margin-bottom: 10px;
+            font-size: clamp(1rem, 2.2vw, 1.3rem);
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        .evidence-modal-content .evidence-desc {
+            color: #f0e6d3;
+            line-height: 1.6;
+            font-size: clamp(0.8rem, 1.6vw, 0.95rem);
+            margin-bottom: 10px;
+        }
+        .evidence-modal-content img {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 2px solid #3a5068;
+            display: block;
+            margin: 0 auto;
+        }
+        .evidence-modal-content .img-fallback-evidence {
+            width: 100%;
+            max-width: 300px;
+            height: 180px;
+            background: #2a3d5c;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e0c878;
+            margin: 0 auto;
+            border: 2px dashed #c9a84c;
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 10px;
+        }
+        .close-modal-btn {
+            position: absolute;
+            top: 8px;
+            right: 14px;
+            background: #c0392b;
+            color: #fff;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            line-height: 1;
+            transition: all 0.2s;
+        }
+        .close-modal-btn:hover {
+            background: #e74c3c;
+            transform: scale(1.1);
+        }
+
+        /* 证据网格（弹窗内） */
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 8px;
+            max-height: 50vh;
+            overflow-y: auto;
+            padding: 4px;
+        }
+        .evidence-card {
+            background: #1e2a3a;
+            border: 1px solid #3a5068;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            color: #f0e6d3;
+            font-size: 0.75rem;
+        }
+        .evidence-card:hover {
+            border-color: #c9a84c;
+            background: #2a3d5c;
+            box-shadow: 0 0 12px rgba(201, 168, 76, 0.3);
+        }
+        .evidence-card.selected {
+            border-color: #e0c878;
+            background: #3a2a1a;
+            box-shadow: 0 0 20px rgba(201, 168, 76, 0.5);
+        }
+
+        /* 结局覆盖 */
+        .ending-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s;
+        }
+        .ending-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .ending-text {
+            color: #e0c878;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            text-align: center;
+            letter-spacing: 3px;
+            padding: 20px;
+        }
+        .ending-sub {
+            color: #f0e6d3;
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.8;
+            padding: 0 20px;
+        }
+        .restart-btn {
+            background: #c9a84c;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .restart-btn:hover {
+            background: #e0c878;
+            box-shadow: 0 0 30px rgba(201, 168, 76, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .character-zone {
+                min-height: 130px;
+            }
+            .character-slot img {
+                max-height: clamp(100px, 25vh, 180px);
+            }
+            .dialog-area {
+                padding: 8px 10px;
+                min-height: 60px;
+            }
+            .options-area {
+                padding: 6px 8px 10px;
+                gap: 5px;
+            }
+            .option-btn {
+                padding: 10px 12px;
+                font-size: 0.78rem;
+            }
+            .top-bar {
+                padding: 6px 8px;
+                gap: 4px;
+            }
+        }
+        @media (min-width: 1200px) {
+            .game-container {
+                max-width: 1000px;
+            }
+            .character-slot img {
+                max-height: 420px;
+            }
+        }
+    </style>
 </head>
 <body>
-<div id="game-box">
-    <img id="bg" src="./img/scene.jpg" alt="审讯室场景" referrerpolicy="no-referrer">
-    <img class="character" id="suspect" src="./img/suspect_normal.png" alt="嫌疑人狡辩" referrerpolicy="no-referrer">
-    <img class="character" id="player" src="./img/police_man.png" alt="玩家男警官" referrerpolicy="no-referrer">
-    <img class="character" id="intro-police" src="./img/police_woman.png" alt="开场女警官" referrerpolicy="no-referrer">
 
-    <div class="life-bar">剩余容错：<span id="lifeNum">3</span>/3</div>
-    <div class="evidence-bar">
-        <button class="evi-btn" id="evi1">受害者肖像对比</button>
-        <button class="evi-btn" id="evi2">剧中反派盗脸截图</button>
+    <!-- 反对特效覆盖层 -->
+    <div class="objection-overlay" id="objectionOverlay">
+        <span class="objection-text">反 对 ！</span>
     </div>
 
-    <div class="dialog-box">
-        <div class="speaker-name" id="speaker"></div>
-        <div class="dialog-text" id="dialog"></div>
-    </div>
-    <div class="choice-area" id="choiceBox"></div>
-    <div class="objection" id="objection">反对！</div>
-
-    <div class="full-screen-modal" id="startScreen">
-        <h1>AI换脸侵权审讯对峙</h1>
-        <p>案件：短剧出品人李某，未经授权使用AI技术盗用素人模特肖像制作反派角色，靠千万播放流量牟利。<br>
-你是办案男警官，嫌疑人会不断编造谎言狡辩，每轮只有1个正确驳斥观点。<br>
-规则：你拥有3次容错机会，选错扣除1次容错；容错耗尽审讯失败；全部9轮正确驳斥即可完整攻破嫌疑人心理防线。<br>
-底部物证栏可随时调取案件证据辅助判断。</p>
-        <button class="modal-btn" id="start-btn">开始审讯</button>
+    <!-- 证物弹窗 -->
+    <div class="evidence-modal" id="evidenceModal">
+        <div class="evidence-modal-content" id="evidenceModalContent">
+            <button class="close-modal-btn" onclick="closeEvidenceModal()">✕</button>
+            <div id="evidenceModalInner"></div>
+        </div>
     </div>
 
-    <div class="full-screen-modal" id="endingScreen">
-        <h2>全部狡辩成功击破！审讯完成</h2>
-        <p>嫌疑人所有说辞全部被证据与法律条文驳斥，心理防线彻底崩溃，如实供述定向盗用他人肖像、AI换脸商用牟利的全部违法事实。<br>
-人脸比对报告、AI操作日志、平台收益数据全部固定为完整证据链，案件移交检察院进入司法流程。</p>
-        <button class="modal-btn" onclick="location.reload()">重新开始</button>
+    <!-- 结局覆盖层 -->
+    <div class="ending-overlay" id="endingOverlay">
+        <div class="ending-text" id="endingTitle"></div>
+        <div class="ending-sub" id="endingSub"></div>
+        <button class="restart-btn" onclick="restartGame()">🔄 重新开始审讯</button>
     </div>
 
-    <div class="full-screen-modal" id="failScreen">
-        <h2>审讯失败</h2>
-        <p>你的容错次数已全部耗尽，无法拿出有效证据驳斥嫌疑人的狡辩。嫌疑人拒不认罪，本次审讯暂时中断，需要补充更多证据后重新开展讯问。</p>
-        <button class="modal-btn" onclick="location.reload()">重新挑战</button>
-    </div>
+    <!-- 主游戏容器 -->
+    <div class="game-container" id="gameContainer">
+        <!-- 顶部状态栏 -->
+        <div class="top-bar">
+            <span class="title">⚖️ AI换脸侵权审讯</span>
+            <div class="life-indicator" id="lifeIndicator">
+                <div class="life-dot" id="life1"></div>
+                <div class="life-dot" id="life2"></div>
+                <div class="life-dot" id="life3"></div>
+            </div>
+            <span class="round-indicator" id="roundIndicator">第1轮 / 共9轮</span>
+            <button class="evidence-btn" onclick="openEvidenceBrowser()">📋 证物库</button>
+        </div>
 
-    <div class="evidence-popup" id="eviPopup">
-        <span class="close-evidence" id="closeEvi">×</span>
-        <img class="evidence-img" id="showEviImg" src="" alt="物证图片" referrerpolicy="no-referrer">
+        <!-- 主舞台 -->
+        <div class="main-stage">
+            <!-- 角色展示区 -->
+            <div class="character-zone" id="characterZone">
+                <div class="character-slot" id="slotLeft">
+                    <img id="imgLeft" src="https://s41.ax1x.com/2026/07/22/pmc3cZV.png" alt="艾段鞠警官"
+                    onerror="this.style.display='none';document.getElementById('fallbackLeft').style.display='flex';">
+                    <div class="img-fallback" id="fallbackLeft" style="display:none;">👮<br>艾段鞠<br>警官</div>
+                    <span class="character-label">艾段鞠 警官</span>
+                </div>
+                <div class="character-slot" id="slotRight">
+                    <img id="imgRight" src="https://s41.ax1x.com/2026/07/22/pmc32IU.png" alt="嫌疑人李某"
+                    onerror="this.style.display='none';document.getElementById('fallbackRight').style.display='flex';">
+                    <div class="img-fallback" id="fallbackRight" style="display:none;">🕴️<br>嫌疑人<br>李某</div>
+                    <span class="character-label">嫌疑人 李某</span>
+                </div>
+            </div>
+
+            <!-- 对话框 -->
+            <div class="dialog-area" id="dialogArea">
+                <div class="dialog-speaker" id="dialogSpeaker">女警 介绍</div>
+                <div class="dialog-text" id="dialogText">点击下方按钮开始审讯...</div>
+                <span class="dialog-arrow" id="dialogArrow" style="display:none;">▼</span>
+            </div>
+        </div>
+
+        <!-- 选项区 -->
+        <div class="options-area" id="optionsArea">
+            <button class="option-btn" id="optA" onclick="selectOption('A')" style="display:none;">选项A</button>
+            <button class="option-btn" id="optB" onclick="selectOption('B')" style="display:none;">选项B</button>
+            <button class="option-btn" id="optC" onclick="selectOption('C')" style="display:none;">选项C</button>
+            <button class="option-btn" id="optContinue" onclick="advanceDialog()"
+            style="display:block;background:#c9a84c;color:#1a1a2e;font-weight:bold;text-align:center;letter-spacing:2px;">
+            ▶ 开始审讯
+        </button>
     </div>
 </div>
 
 <script>
-const RES = {
-    bg: "./img/scene.jpg",
-    introPolice: "./img/police_woman.png",
-    player: "./img/police_man.png",
-    suspectNormal: "./img/suspect_normal.png",
-    suspectBreak: "./img/suspect_break.png",
-    suspectDefeat: "./img/suspect_defeat.png",
-    eviFaceCompare: "./img/evi_compare.png",
-    eviVillainImg: "./img/evi_villain.png"
-}
+    (function() {
+        // ==================== 游戏状态 ====================
+        const state = {
+            currentRound: 0, // 0=开场, 1-9=审讯轮次
+            wrongCount: 0,
+            maxWrong: 3,
+            phase: 'intro', // 'intro' | 'round_intro' | 'options' | 'wrong_reaction' | 'correct_reaction' | 'ending'
+            dialogQueue: [],
+            dialogIndex: 0,
+            currentOptions: null,
+            roundCompleted: new Set(),
+            introStep: 0,
+            gameOver: false,
+            suspectImgState: 'normal', // 'normal' | 'shaken' | 'defeated'
+        };
 
-const dom = {
-    bg: document.getElementById("bg"),
-    suspect: document.getElementById("suspect"),
-    player: document.getElementById("player"),
-    introPolice: document.getElementById("intro-police"),
-    speaker: document.getElementById("speaker"),
-    dialog: document.getElementById("dialog"),
-    choiceBox: document.getElementById("choiceBox"),
-    objection: document.getElementById("objection"),
-    startScreen: document.getElementById("startScreen"),
-    startBtn: document.getElementById("start-btn"),
-    endingScreen: document.getElementById("endingScreen"),
-    failScreen: document.getElementById("failScreen"),
-    lifeNum: document.getElementById("lifeNum"),
-    eviPopup: document.getElementById("eviPopup"),
-    showEviImg: document.getElementById("showEviImg"),
-    closeEvi: document.getElementById("closeEvi"),
-    evi1: document.getElementById("evi1"),
-    evi2: document.getElementById("evi2")
-}
+        // ==================== DOM引用 ====================
+        const $ = (id) => document.getElementById(id);
+        const dialogSpeaker = $('dialogSpeaker');
+        const dialogText = $('dialogText');
+        const dialogArrow = $('dialogArrow');
+        const optionsArea = $('optionsArea');
+        const optA = $('optA');
+        const optB = $('optB');
+        const optC = $('optC');
+        const optContinue = $('optContinue');
+        const objectionOverlay = $('objectionOverlay');
+        const imgLeft = $('imgLeft');
+        const imgRight = $('imgRight');
+        const fallbackLeft = $('fallbackLeft');
+        const fallbackRight = $('fallbackRight');
+        const slotRight = $('slotRight');
+        const slotLeft = $('slotLeft');
+        const life1 = $('life1');
+        const life2 = $('life2');
+        const life3 = $('life3');
+        const roundIndicator = $('roundIndicator');
+        const evidenceModal = $('evidenceModal');
+        const evidenceModalInner = $('evidenceModalInner');
+        const endingOverlay = $('endingOverlay');
+        const endingTitle = $('endingTitle');
+        const endingSub = $('endingSub');
+        const characterZone = $('characterZone');
 
-let gameIndex = 0;
-let lifeCount = 3;
-let typingTimer = null;
+        // ==================== 证物数据 ====================
+        const evidenceData = [{
+            id: 1,
+            name: '北京互联网法院迪丽热巴AI换脸案判决书',
+            desc: '同类判例：被告以"技术巧合"抗辩，因无法复现随机生成流程被法院驳回。确立"可识别性"为肖像侵权核心判定标准。',
+            img: null,
+            type: 'doc'
+        }, {
+            id: 2,
+            name: '《桃花簪》成片人脸比对鉴定报告',
+            desc: '司法鉴定报告显示：剧中反派角色五官与受害者社交平台照片高度重合，普通公众可稳定对应到特定自然人（七海、白菜）。',
+            img: 'https://s41.ax1x.com/2026/07/22/pmcG4D1.jpg',
+            type: 'image'
+        }, {
+            id: 3,
+            name: '李某团队AI生成操作日志',
+            desc: '关键词输入记录："复刻七海五官、丑化反派"——定向生成指令，明确指向特定自然人肖像，证明主观恶意。',
+            img: 'https://s41.ax1x.com/2026/07/22/pmcG5Hx.jpg',
+            type: 'image'
+        }, {
+            id: 4,
+            name: '中国广播电视社会组织联合会演员委员会七条红线声明',
+            desc: '行业红线：无论是否收费，无授权AI换脸均不属于合理使用，非商用、个人二创不能免责。',
+            img: null,
+            type: 'doc'
+        }, {
+            id: 5,
+            name: '《民法典》肖像权相关法条原文',
+            desc: '第1019条：未经本人同意，不得利用信息技术手段伪造、使用他人肖像。公开传播不视为放弃肖像权。',
+            img: null,
+            type: 'doc'
+        }, {
+            id: 6,
+            name: '平台后台收益数据',
+            desc: '《桃花簪》付费分成超百万，千万级播放量，流量变现、广告分成均属于法定商业使用。',
+            img: null,
+            type: 'doc'
+        }, {
+            id: 7,
+            name: '受害者社交平台原图与剧中反派截图对比',
+            desc: '直观对比：七海、白菜社交平台公开照片与剧中AI换脸角色高度一致，五官特征可识别对应。',
+            img: 'https://s41.ax1x.com/2026/07/22/pmcG4D1.jpg',
+            type: 'image'
+        }, {
+            id: 8,
+            name: '李某无法复现"随机撞脸"生成过程的笔录',
+            desc: '审讯笔录：李某无法在无定向参数条件下复现所谓"随机生成"过程，谎言不攻自破。',
+            img: null,
+            type: 'doc'
+        }, {
+            id: 9,
+            name: '行业合规指引',
+            desc: 'AI人脸素材必须提供本人书面授权，第三方素材商著作权授权不能替代肖像权授权。',
+            img: null,
+            type: 'doc'
+        }];
 
-const STORY = [
-    {
-        type:"talk",
-        speaker:"女警官",
-        text:"嫌疑人李某现已传唤到位，准备开始审讯。此人擅长诡辩规避责任，你需要抓住法律与证据漏洞进行驳斥，物证栏可随时调取证据。",
-        char:"introPolice",
-        next:1
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"剧中角色脸是模型随机生成的，只是刚好和七海长得像，AI算法偶然撞脸而已，我不存在侵权主观故意。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"你这部剧是付费短剧赚了钱，有收益就等于故意侵权",correct:false,feedback:"仅盈利无法直接推定主观故意，逻辑不成立。"},
-            {text:"出示AI操作日志，日志明确记录你输入定向复刻受害者五官的关键词，不是随机生成；同类判例早已驳回“技术巧合”抗辩",correct:true,feedback:"【反对！】定向生成指令直接证明主观恶意，随机撞脸只是借口！",next:2},
-            {text:"长得像就是侵权，不需要看你是不是刻意操作",correct:false,feedback:"肖像侵权认定不能仅凭外貌相似，需要完整证据链支撑。"}
-        ]
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"七海、白菜的照片全是她们自己发在网上公开分享，属于公开素材，我拿来做AI素材完全合法，不用经过她们同意。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"网络公开照片≠放弃肖像使用权，《民法典》1019条明确未经本人同意，不能用信息技术伪造、商用他人肖像；公开仅代表他人可浏览，不代表授权商用AI换脸",correct:true,feedback:"【反对！】肖像权不会因图片公开自动消失！",next:3},
-            {text:"她们发照片是自愿的，默认所有人都能拿来做短剧",correct:false,feedback:"网络公开不代表授予商用、AI改造使用权限。"},
-            {text:"只要不拿照片单独卖钱，用在剧里就没事",correct:false,feedback:"短剧流量变现同样属于商业使用范畴。"}
-        ]
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"我和素材供应商签了合同，他们给了这批照片的著作权授权，我有完整合同，使用素材合规，肖像权不该找我追责。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"著作权和肖像权是两种独立权利，素材商只有照片版权，无权处分自然人肖像；判例明确著作权授权不能作为肖像侵权免责事由",correct:true,feedback:"【反对！】素材商无权转让他人肖像使用权！",next:4},
-            {text:"有合同就代表全部权利都拿到了，你不该抓我",correct:false,feedback:"合同只能约束签约双方，不能对抗肖像权利人。"},
-            {text:"只要付了素材费，肖像使用就合法",correct:false,feedback:"付费不等于自动获得肖像商用许可。"}
-        ]
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"短剧免费上线，观众不用花钱看，我只是二次创作娱乐大众，非商用行为，属于合理使用，不侵权。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"剧集依靠平台流量补贴、广告分成盈利，流量变现属于法定商业使用；行业规范明确无授权AI换脸不属于合理使用",correct:true,feedback:"【反对！】流量收益同样属于商业获利！",next:5},
-            {text:"没直接收费就不算商用，法律管不着",correct:false,feedback:"商业盈利形式不止直接向观众收费。"},
-            {text:"只要标注“仅供娱乐”，随便换脸都没事",correct:false,feedback:"标注娱乐无法豁免肖像侵权责任。"}
-        ]
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"我调整了五官细节，和原图不完全一样，普通人没法一眼认出是七海，达不到肖像侵权认定标准。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"出示人脸比对鉴定报告，司法判定核心是可识别性，只要公众能稳定对应到特定自然人，无需完全复刻原貌",correct:true,feedback:"【反对！】认定标准是可识别，不是100%复刻！",next:6},
-            {text:"只要五官有一处改动，就不算盗用肖像",correct:false,feedback:"细微修改无法规避肖像侵权。"},
-            {text:"只有完全一模一样的脸，才会构成侵权",correct:false,feedback:"法律没有要求形象必须完全一致。"}
-        ]
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"剧中角色是反派只是剧本需要，我没有刻意抹黑、丑化模特本人，没有损害她们名誉，不用额外赔偿精神损失。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"你未经许可将他人肖像绑定负面反派形象，属于法律禁止的利用信息技术污损肖像，客观降低公众社会评价，侵害人格权益",correct:true,feedback:"【反对！】将他人肖像绑定反派构成人格损害！",next:7},
-            {text:"剧情和本人无关，角色好坏不影响肖像权判定",correct:false,feedback:"肖像使用场景会直接影响人格权益判断。"},
-            {text:"只要没有人身辱骂，用肖像演反派没问题",correct:false,feedback:"未经许可使用本身已经违法。"}
-        ]
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"短剧拍摄、AI换脸、平台上传全是外包团队操作，我只出钱投资，完全不知情，应当由第三方承担全部责任。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"你是出品方，掌握项目审核权，负有素材授权核验义务；未落实合规审查，不能以第三方外包推卸主体责任",correct:true,feedback:"【反对！】出品方承担内容首要责任！",next:8},
-            {text:"谁上传内容谁担责，投资方不用负责",correct:false,feedback:"出品方拥有内容收益，同时负有审核义务。"},
-            {text:"外包签了合同，一切责任由外包方承担",correct:false,feedback:"内部合同不能对抗受害者。"}
-        ]
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"发现维权后我立刻下架剧集，传播时间很短、受众有限，没有给受害者造成实质损失，就算侵权也不用赔钱。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"平台后台数据显示剧集千万播放、百万收益；下架仅属于事后补救，不能抵消前期侵权获利与人格损害",correct:true,feedback:"【反对！】侵权行为完成即产生损害，下架不能免责！",next:9},
-            {text:"下架之后就消除所有影响，不用承担赔偿",correct:false,feedback:"损害已经发生，下架无法消除过往侵权后果。"},
-            {text:"只要没赚到巨额利润，就可以少赔甚至不赔",correct:false,feedback:"赔偿结合人格损害、传播范围综合判定。"}
-        ]
-    },
-    {
-        type:"cross",
-        speaker:"李某",
-        text:"现在市面上很多AI短剧都盗用公开人脸素材，全行业都这么操作，大家都没被追责，凭什么只查我一个。",
-        suspectImg:RES.suspectNormal,
-        choices:[
-            {text:"行业乱象不能成为违法免责理由；违法与否只看自身行为，多部门已经开展同类案件专项整治",correct:true,feedback:"【反对！】法不责众不能作为违法借口！",next:"ending"},
-            {text:"大家都在做，说明这种行为默认合法",correct:false,feedback:"灰色行业操作不等于合法。"},
-            {text:"只要不是唯一一个侵权的，就可以从轻免责",correct:false,feedback:"每个人独立承担自身违法行为的法律责任。"}
-        ]
-    }
-]
+        // ==================== 审讯轮次数据 ====================
+        const roundData = [{
+            round: 1,
+            suspectLine: '剧中角色脸是模型随机生成的，只是刚好和七海长得像，AI算法偶然撞脸而已，我不存在侵权主观故意。',
+            options: [
+                { key: 'A', text: '你这部剧是付费短剧赚了钱，有收益就等于故意侵权', correct: false },
+                { key: 'B',
+                    text: '出示证物3【AI操作日志】，日志明确记录你输入定向复刻受害者五官的关键词，不是随机生成；且热巴案中被告以"技术巧合"抗辩，因无法复现随机生成流程被法院驳回',
+                    correct: true, evidenceId: 3 },
+                { key: 'C', text: '长得像就是侵权，不需要看你是不是刻意操作', correct: false }
+            ],
+            correctRebuttal: '司法判定不以"随机生成"免责，定向生成指令直接证明主观恶意；同类判例已否定"技术巧合"抗辩，嫌疑人无法复现无定向参数的生成过程，谎言不成立！',
+            wrongReaction: '哼，警官，AI模型内部是黑箱，你怎么证明那些关键词就是最终生成结果？说不定是系统自动补全的呢？你再想想吧。',
+            suspectShakenImg: true
+        }, {
+            round: 2,
+            suspectLine: '七海、白菜的照片全是她们自己发在网上公开分享，属于公开素材，我拿来做AI素材完全合法，不用经过她们同意。',
+            options: [
+                { key: 'A',
+                    text: '网络公开照片≠放弃肖像使用权，《民法典》1019条明确未经本人同意，不能用信息技术伪造、商用他人肖像；公开仅代表他人可浏览，不代表授权商用AI换脸',
+                    correct: true, evidenceId: 5 },
+                { key: 'B', text: '她们发照片是自愿的，默认所有人都能拿来做短剧', correct: false },
+                { key: 'C', text: '只要不拿照片单独卖钱，用在剧里就没事', correct: false }
+            ],
+            correctRebuttal: '肖像权不会因公开传播自动丧失，商用AI换脸属于利用信息技术伪造肖像，超出合理使用范畴，无书面授权即侵权！',
+            wrongReaction: '公开的照片谁都能看，我用AI处理一下就成了新作品，这有什么问题？警官你是不是对互联网太不了解了？',
+            suspectShakenImg: true
+        }, {
+            round: 3,
+            suspectLine: '我和素材供应商签了合同，他们给了这批照片的著作权授权，我有完整合同，使用素材合规，肖像权不该找我追责。',
+            options: [
+                { key: 'A',
+                    text: '著作权和肖像权是两种独立权利，素材商只有照片版权，无权处分自然人肖像；热巴案判决明确著作权授权不能作为肖像侵权免责事由',
+                    correct: true, evidenceId: 9 },
+                { key: 'B', text: '有合同就代表全部权利都拿到了，你不该抓我', correct: false },
+                { key: 'C', text: '只要付了素材费，肖像使用就合法', correct: false }
+            ],
+            correctRebuttal: '人格权（肖像权）独立于作品著作权，只有肖像本人能授权人脸商用，第三方素材方无权代为许可，合同无法豁免肖像侵权责任！',
+            wrongReaction: '合同白纸黑字写了授权，素材商说有完整权利，我只是信任合作方，这也算我的错？',
+            suspectShakenImg: true
+        }, {
+            round: 4,
+            suspectLine: '短剧免费上线，观众不用花钱看，我只是二次创作娱乐大众，非商用行为，属于合理使用，不侵权。',
+            options: [
+                { key: 'A',
+                    text: '剧集依靠平台流量补贴、广告分成盈利，流量变现属于法定商业使用；演员委员会声明明确"非商用、个人二创不能免责"',
+                    correct: true, evidenceId: 4 },
+                { key: 'B', text: '没直接收费就不算商用，法律管不着', correct: false },
+                { key: 'C', text: '只要标注"仅供娱乐"，随便换脸都没事', correct: false }
+            ],
+            correctRebuttal: '商业盈利不限于直接付费，流量、广告、平台补贴均属于营利行为；行业红线划定，无论是否收费，无授权AI换脸均不属于合理使用！',
+            wrongReaction: '流量变现也是平台的事，我又没向观众伸手要钱，这也能算商用？警官你是不是管太宽了？',
+            suspectShakenImg: true
+        }, {
+            round: 5,
+            suspectLine: '我调整了五官细节，和原图不完全一样，普通人没法一眼认出是七海，达不到肖像侵权认定标准。',
+            options: [
+                { key: 'A',
+                    text: '出示证物2【人脸比对鉴定报告】，司法核心判定标准是可识别性，只要公众能稳定对应到特定自然人，无需完全复刻原貌，热巴判例已确立该规则',
+                    correct: true, evidenceId: 2 },
+                { key: 'B', text: '只要五官有一处改动，就不算盗用肖像', correct: false },
+                { key: 'C', text: '只有完全一模一样的脸，才会构成侵权', correct: false }
+            ],
+            correctRebuttal: '侵权判定核心是可识别性，而非1:1复刻；鉴定报告证明大众可精准对应受害者，符合肖像侵权构成要件！',
+            wrongReaction: '我改了眼睛和嘴巴的细节，普通人根本认不出来，你说可识别就真的可识别吗？',
+            suspectShakenImg: true
+        }, {
+            round: 6,
+            suspectLine: '剧中角色是反派只是剧本需要，我没有刻意抹黑、丑化模特本人，没有损害她们名誉，不用额外赔偿精神损失。',
+            options: [
+                { key: 'A',
+                    text: '你未经许可将他人肖像绑定负面反派形象，属于《民法典》禁止的"利用信息技术手段污损肖像"，客观降低公众对受害者的社会评价，构成人格权益双重损害',
+                    correct: true, evidenceId: 5 },
+                { key: 'B', text: '剧情和本人无关，角色好坏不影响肖像权判定', correct: false },
+                { key: 'C', text: '只要没有人身辱骂，用肖像演反派没问题', correct: false }
+            ],
+            correctRebuttal: '恶意将自然人肖像匹配负面角色，属于丑化、污损肖像行为，同时侵害名誉权，需要承担精神损害赔偿！',
+            wrongReaction: '剧本设定是艺术创作自由，反派角色多了去了，难道每个演反派的演员都能告导演？',
+            suspectShakenImg: true
+        }, {
+            round: 7,
+            suspectLine: '短剧拍摄、AI换脸、平台上传全是外包团队操作，我只出钱投资，完全不知情，应当由第三方承担全部责任。',
+            options: [
+                { key: 'A',
+                    text: '你是出品方，掌握项目制作审核权，AI人脸素材三审标准要求出品方核验授权；你未落实素材合规审查，属于放任侵权，不能以第三方外包推卸主体责任',
+                    correct: true, evidenceId: 9 },
+                { key: 'B', text: '谁上传内容谁担责，投资方不用负责', correct: false },
+                { key: 'C', text: '外包签了合同，一切责任由外包方承担', correct: false }
+            ],
+            correctRebuttal: '出品方是内容第一责任主体，负有素材授权核验义务，事前未审核、放任侵权制作，无法规避法律责任！',
+            wrongReaction: '我就是个出钱的，具体操作都是外包团队干的，他们才是实际操作者，凭什么抓我不抓他们？',
+            suspectShakenImg: true
+        }, {
+            round: 8,
+            suspectLine: '发现维权后我立刻下架剧集，传播时间很短、受众有限，没有给受害者造成实质损失，就算侵权也不用赔钱。',
+            options: [
+                { key: 'A',
+                    text: '平台后台数据显示剧集千万播放、百万收益；侵权赔偿不以下架、传播时长为免责条件，侵权获利、人格损害均为赔偿依据，流量大小不免除赔偿义务',
+                    correct: true, evidenceId: 6 },
+                { key: 'B', text: '下架之后就消除所有影响，不用承担赔偿', correct: false },
+                { key: 'C', text: '只要没赚到巨额利润，就可以少赔甚至不赔', correct: false }
+            ],
+            correctRebuttal: '侵权行为完成即产生损害，下架仅属于事后补救，不能抵消前期商用获利与人格损害，法院可依据流量、收益判定赔偿金额！',
+            wrongReaction: '我都主动下架了，态度这么好，法院总得考虑悔改表现吧？赔那么多钱不公平！',
+            suspectShakenImg: true
+        }, {
+            round: 9,
+            suspectLine: '现在市面上九成AI短剧都盗用公开人脸素材，全行业都这么操作，大家都没被追责，凭什么只查我一个。',
+            options: [
+                { key: 'A',
+                    text: '行业乱象不能成为违法免责理由；网信、广电部门已开展专项整治，批量查处违规短剧主体，多人已被起诉追责，违法与否只看个人行为，和行业风气无关',
+                    correct: true, evidenceId: 4 },
+                { key: 'B', text: '大家都在做，说明这种行为默认合法', correct: false },
+                { key: 'C', text: '只要不是唯一一个侵权的，就可以从轻免责', correct: false }
+            ],
+            correctRebuttal: '违法具有独立性，行业灰色操作不具备法律豁免效力；多部门联合专项治理已批量处置同类侵权案件，不存在"法不责众"！',
+            wrongReaction: '法不责众是常识！全行业都这么干，你们偏偏针对我，这不公平！我要请律师！',
+            suspectShakenImg: true
+        }];
 
-function typeWriter(text, callback) {
-    clearInterval(typingTimer);
-    dom.dialog.innerText = "";
-    let i = 0;
-    typingTimer = setInterval(()=>{
-        if(i < text.length){
-            dom.dialog.innerText += text[i];
-            i++;
-        }else{
-            clearInterval(typingTimer);
-            if(callback) callback();
-        }
-    }, 40);
-}
-function stopType(){clearInterval(typingTimer);}
-function updateLifeUI(){dom.lifeNum.innerText = lifeCount;}
-
-dom.evi1.onclick = ()=>{
-    dom.showEviImg.src = RES.eviFaceCompare;
-    dom.eviPopup.style.display = "flex";
-}
-dom.evi2.onclick = ()=>{
-    dom.showEviImg.src = RES.eviVillainImg;
-    dom.eviPopup.style.display = "flex";
-}
-dom.closeEvi.onclick = ()=> dom.eviPopup.style.display = "none";
-
-dom.startBtn.onclick = ()=>{
-    dom.startScreen.style.display = "none";
-    lifeCount = 3;
-    updateLifeUI();
-    runScene(gameIndex);
-}
-
-function runScene(idx){
-    const scene = STORY[idx];
-    gameIndex = idx;
-    dom.choiceBox.style.display = "none";
-    stopType();
-    dom.introPolice.style.opacity = 0;
-    dom.player.style.opacity = 0;
-    dom.speaker.innerText = scene.speaker;
-    typeWriter(scene.text, ()=>{
-        if(scene.type === "talk"){
-            document.querySelector(".dialog-box").onclick = function(){
-                runScene(scene.next);
+        // ==================== 辅助函数 ====================
+        function showOptions(show) {
+            [optA, optB, optC, optContinue].forEach(b => b.style.display = 'none');
+            if (show === 'continue') {
+                optContinue.style.display = 'block';
+                optContinue.textContent = '▶ 继续';
+                optContinue.onclick = advanceDialog;
+            } else if (show === 'start') {
+                optContinue.style.display = 'block';
+                optContinue.textContent = '▶ 开始审讯';
+                optContinue.onclick = advanceDialog;
             }
-        }else if(scene.type === "cross"){
-            dom.suspect.src = scene.suspectImg;
-            document.querySelector(".dialog-box").onclick = null;
-            setTimeout(()=>{
-                dom.choiceBox.style.display = "block";
-                dom.choiceBox.innerHTML = "";
-                scene.choices.forEach(opt=>{
-                    const btn = document.createElement("button");
-                    btn.className = "choice-btn";
-                    btn.innerText = opt.text;
-                    btn.onclick = ()=> selectOption(opt, scene);
-                    dom.choiceBox.appendChild(btn);
-                })
-            }, 400);
+            dialogArrow.style.display = 'none';
         }
-    })
-}
 
-function selectOption(opt, scene){
-    dom.choiceBox.style.display = "none";
-    dom.player.style.opacity = 1;
-    stopType();
-    if(opt.correct){
-        dom.objection.classList.add("show");
-        dom.suspect.src = RES.suspectBreak;
-        setTimeout(()=>{
-            dom.objection.classList.remove("show");
-            dom.speaker.innerText = "你";
-            typeWriter(opt.feedback, ()=>{
-                if(opt.next === "ending"){
-                    dom.suspect.src = RES.suspectDefeat;
-                    setTimeout(()=> dom.endingScreen.style.display = "flex", 2200);
-                }else{
-                    setTimeout(()=> runScene(opt.next), 1600);
+        function showThreeOptions(opts) {
+            optContinue.style.display = 'none';
+            optA.style.display = 'block';
+            optB.style.display = 'block';
+            optC.style.display = 'block';
+            optA.textContent = 'A. ' + opts[0].text;
+            optB.textContent = 'B. ' + opts[1].text;
+            optC.textContent = 'C. ' + opts[2].text;
+            optA.className = 'option-btn';
+            optB.className = 'option-btn';
+            optC.className = 'option-btn';
+            optA.disabled = false;
+            optB.disabled = false;
+            optC.disabled = false;
+            optA.onclick = () => selectOption('A');
+            optB.onclick = () => selectOption('B');
+            optC.onclick = () => selectOption('C');
+            state.currentOptions = opts;
+            dialogArrow.style.display = 'none';
+        }
+
+        function setDialog(speaker, text) {
+            dialogSpeaker.textContent = speaker;
+            dialogText.textContent = text;
+        }
+
+        function highlightCharacter(side) {
+            if (side === 'left') {
+                imgLeft.classList.add('highlighted');
+                setTimeout(() => imgLeft.classList.remove('highlighted'), 700);
+            } else if (side === 'right') {
+                imgRight.classList.add('highlighted');
+                setTimeout(() => imgRight.classList.remove('highlighted'), 700);
+            }
+        }
+
+        function shakeSuspect() {
+            imgRight.classList.add('shaken');
+            setTimeout(() => imgRight.classList.remove('shaken'), 600);
+        }
+
+        function updateSuspectImg(type) {
+            if (type === 'shaken') {
+                imgRight.src = 'https://s41.ax1x.com/2026/07/22/pmc3fG4.png';
+                imgRight.onerror = function() {
+                    this.style.display = 'none';
+                    fallbackRight.style.display = 'flex';
+                    fallbackRight.innerHTML = '😰<br>嫌疑人<br>被戳穿';
+                };
+                imgRight.style.display = '';
+                fallbackRight.style.display = 'none';
+                state.suspectImgState = 'shaken';
+            } else if (type === 'defeated') {
+                imgRight.src = 'https://s41.ax1x.com/2026/07/22/pmc3WiF.png';
+                imgRight.onerror = function() {
+                    this.style.display = 'none';
+                    fallbackRight.style.display = 'flex';
+                    fallbackRight.innerHTML = '😭<br>嫌疑人<br>认罪';
+                };
+                imgRight.style.display = '';
+                fallbackRight.style.display = 'none';
+                state.suspectImgState = 'defeated';
+            } else if (type === 'normal') {
+                imgRight.src = 'https://s41.ax1x.com/2026/07/22/pmc32IU.png';
+                imgRight.onerror = function() {
+                    this.style.display = 'none';
+                    fallbackRight.style.display = 'flex';
+                    fallbackRight.innerHTML = '🕴️<br>嫌疑人<br>李某';
+                };
+                imgRight.style.display = '';
+                fallbackRight.style.display = 'none';
+                state.suspectImgState = 'normal';
+            }
+        }
+
+        function triggerObjection() {
+            objectionOverlay.classList.remove('active');
+            void objectionOverlay.offsetWidth;
+            objectionOverlay.classList.add('active');
+            setTimeout(() => objectionOverlay.classList.remove('active'), 900);
+        }
+
+        function updateLives() {
+            [life1, life2, life3].forEach((dot, i) => {
+                if (i < state.wrongCount) dot.classList.add('lost');
+                else dot.classList.remove('lost');
+            });
+        }
+
+        function updateRoundIndicator() {
+            if (state.currentRound >= 1 && state.currentRound <= 9) {
+                roundIndicator.textContent = `第${state.currentRound}轮 / 共9轮`;
+            } else if (state.phase === 'intro') {
+                roundIndicator.textContent = '审讯准备';
+            }
+        }
+
+        function openEvidenceBrowser() {
+            let html = '<h3>📋 证物库</h3><div class="evidence-grid">';
+            evidenceData.forEach(ev => {
+                html += `
+                <div class="evidence-card" onclick="showSingleEvidence(${ev.id})" id="evCard${ev.id}">
+                    <strong>证物${ev.id}</strong><br>
+                    <small>${ev.name.substring(0,20)}...</small>
+                </div>`;
+            });
+            html += '</div><p style="color:#e0c878;text-align:center;margin-top:8px;font-size:0.8rem;">点击证物卡片查看详情</p>';
+            evidenceModalInner.innerHTML = html;
+            evidenceModal.classList.add('open');
+        }
+
+        function showSingleEvidence(evId) {
+            const ev = evidenceData.find(e => e.id === evId);
+            if (!ev) return;
+            let html = `<h3>📎 证物${ev.id}：${ev.name}</h3>`;
+            html += `<p class="evidence-desc">${ev.desc}</p>`;
+            if (ev.img) {
+                html +=
+                    `<img src="${ev.img}" alt="证物${ev.id}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="img-fallback-evidence" style="display:none;">📷 证物图片加载中...</div>`;
+            }
+            html +=
+                `<button class="restart-btn" style="display:block;margin:10px auto;font-size:0.85rem;padding:8px 20px;" onclick="openEvidenceBrowser()">← 返回证物列表</button>`;
+            evidenceModalInner.innerHTML = html;
+        }
+
+        function closeEvidenceModal() {
+            evidenceModal.classList.remove('open');
+        }
+        // 全局暴露
+        window.showSingleEvidence = showSingleEvidence;
+        window.openEvidenceBrowser = openEvidenceBrowser;
+        window.closeEvidenceModal = closeEvidenceModal;
+
+        function showEnding(good) {
+            state.gameOver = true;
+            state.phase = 'ending';
+            if (good) {
+                endingTitle.textContent = '🏆 审讯突破！';
+                endingSub.innerHTML = '嫌疑人李某在铁证面前崩溃认罪，完整供述了定向盗用七海、白菜肖像牟利的全过程。<br><br>'
+                    .replace(/\n/g, '<br>') +
+                    '「我承认……我让团队在AI工具里输入了"复刻七海五官、丑化反派"的指令，定向生成了反派角色。我以为AI生成可以规避肖像权，以为公开照片随便用……我错了。」<br><br>'
+                    .replace(/\n/g, '<br>') +
+                    '<strong style="color:#4caf50;">案件告破，正义得到伸张。AI不是侵权挡箭牌，肖像权保护不容挑战。</strong>';
+                updateSuspectImg('defeated');
+            } else {
+                endingTitle.textContent = '⚠️ 审讯受阻';
+                endingSub.innerHTML = '嫌疑人李某拒不认罪，坚称"技术巧合"和"行业惯例"。<br><br>'
+                    .replace(/\n/g, '<br>') +
+                    '需要启动补充取证程序，深入调取服务器日志、外包团队证词等关键证据。<br><br>'
+                    .replace(/\n/g, '<br>') +
+                    '<strong style="color:#e74c3c;">案件进入补充侦查阶段……</strong>';
+            }
+            endingOverlay.classList.add('show');
+            showOptions(false);
+            optA.style.display = 'none';
+            optB.style.display = 'none';
+            optC.style.display = 'none';
+            optContinue.style.display = 'none';
+            dialogArrow.style.display = 'none';
+        }
+
+        function restartGame() {
+            state.currentRound = 0;
+            state.wrongCount = 0;
+            state.phase = 'intro';
+            state.dialogQueue = [];
+            state.dialogIndex = 0;
+            state.currentOptions = null;
+            state.roundCompleted = new Set();
+            state.introStep = 0;
+            state.gameOver = false;
+            state.suspectImgState = 'normal';
+            updateLives();
+            updateRoundIndicator();
+            updateSuspectImg('normal');
+            imgLeft.src = 'https://s41.ax1x.com/2026/07/22/pmc3cZV.png';
+            imgLeft.onerror = function() {
+                this.style.display = 'none';
+                fallbackLeft.style.display = 'flex';
+                fallbackLeft.innerHTML = '👮<br>艾段鞠<br>警官';
+            };
+            imgLeft.style.display = '';
+            fallbackLeft.style.display = 'none';
+            endingOverlay.classList.remove('show');
+            evidenceModal.classList.remove('open');
+            objectionOverlay.classList.remove('active');
+            showOptions('start');
+            setDialog('女警 介绍', '点击下方按钮开始审讯...');
+            optContinue.textContent = '▶ 开始审讯';
+            optContinue.onclick = advanceDialog;
+            dialogArrow.style.display = 'none';
+            roundIndicator.textContent = '审讯准备';
+            optA.style.display = 'none';
+            optB.style.display = 'none';
+            optC.style.display = 'none';
+        }
+        window.restartGame = restartGame;
+
+        // ==================== 核心游戏逻辑 ====================
+        function advanceDialog() {
+            if (state.gameOver) return;
+            if (state.phase === 'intro') {
+                advanceIntro();
+                return;
+            }
+            if (state.dialogQueue.length > 0 && state.dialogIndex < state.dialogQueue.length) {
+                playNextDialogLine();
+                return;
+            }
+            // 队列播完，进入选项阶段
+            if (state.phase === 'round_intro' && state.currentRound >= 1 && state.currentRound <= 9) {
+                enterOptionsPhase();
+            }
+        }
+
+        function advanceIntro() {
+            const introSteps = [
+                { speaker: '女警 小周', text: '艾段鞠警官，这是《桃花簪》AI短剧换脸侵权案的卷宗。案件涉及素人模特"七海"和妆造师"白菜"的肖像被盗用。',
+                    img: 'https://s41.ax1x.com/2026/07/22/pmc3gaT.png' },
+                { speaker: '女警 小周',
+                    text: '出品方负责人李某已被传唤到审讯室。剧集付费播放量超千万，获利超百万。但李某一口咬定是AI随机生成撞脸，拒不承认侵权。',
+                    img: 'https://s41.ax1x.com/2026/07/22/pmc3gaT.png' },
+                { speaker: '艾段鞠 警官', text: '哼，AI换脸侵权还想用"技术巧合"蒙混过关？让我来会会他。',
+                    img: 'https://s41.ax1x.com/2026/07/22/pmc3cZV.png' },
+                { speaker: '系统提示',
+                    text: '📋 审讯规则：嫌疑人会抛出9轮狡辩，每轮有3个反驳选项，仅1个正确。选对可击破谎言，选错嫌疑人会追加谎言。累计选错3次将导致审讯失败。证物库随时可查阅。',
+                    img: null },
+            ];
+
+            if (state.introStep < introSteps.length) {
+                const step = introSteps[state.introStep];
+                setDialog(step.speaker, step.text);
+                if (step.img && step.speaker.includes('女警')) {
+                    imgLeft.src = step.img;
+                    imgLeft.onerror = function() {
+                        this.style.display = 'none';
+                        fallbackLeft.style.display = 'flex';
+                        fallbackLeft.innerHTML = '👮‍♀️<br>女警<br>小周';
+                    };
+                    imgLeft.style.display = '';
+                    fallbackLeft.style.display = 'none';
                 }
-            })
-        }, 900);
-    }else{
-        lifeCount--;
-        updateLifeUI();
-        dom.speaker.innerText = "你";
-        const failTip = opt.feedback + "\n嫌疑人依旧拒不承认，请重新选择驳斥观点。";
-        typeWriter(failTip, ()=>{
-            if(lifeCount <= 0){
-                setTimeout(()=> dom.failScreen.style.display = "flex", 1800);
-            }else{
-                setTimeout(()=> runScene(gameIndex), 1800);
+                if (step.speaker.includes('艾段鞠')) {
+                    imgLeft.src = 'https://s41.ax1x.com/2026/07/22/pmc3cZV.png';
+                    imgLeft.onerror = function() {
+                        this.style.display = 'none';
+                        fallbackLeft.style.display = 'flex';
+                        fallbackLeft.innerHTML = '👮<br>艾段鞠<br>警官';
+                    };
+                    imgLeft.style.display = '';
+                    fallbackLeft.style.display = 'none';
+                }
+                highlightCharacter('left');
+                state.introStep++;
+                showOptions('continue');
+                dialogArrow.style.display = 'block';
+            } else {
+                // 介绍结束，进入第1轮
+                state.phase = 'round_intro';
+                state.currentRound = 1;
+                state.introStep = 999;
+                updateRoundIndicator();
+                updateSuspectImg('normal');
+                imgLeft.src = 'https://s41.ax1x.com/2026/07/22/pmc3cZV.png';
+                imgLeft.onerror = function() {
+                    this.style.display = 'none';
+                    fallbackLeft.style.display = 'flex';
+                    fallbackLeft.innerHTML = '👮<br>艾段鞠<br>警官';
+                };
+                imgLeft.style.display = '';
+                fallbackLeft.style.display = 'none';
+                startRound(state.currentRound);
+                showOptions('continue');
+                dialogArrow.style.display = 'block';
             }
-        })
-    }
-}
+        }
+
+        function startRound(roundNum) {
+            const rd = roundData[roundNum - 1];
+            state.dialogQueue = [
+                { speaker: '嫌疑人 李某', text: rd.suspectLine, highlight: 'right' }
+            ];
+            state.dialogIndex = 0;
+            state.phase = 'round_intro';
+            state.currentOptions = rd.options;
+            updateSuspectImg('normal');
+            playNextDialogLine();
+        }
+
+        function playNextDialogLine() {
+            if (state.dialogIndex < state.dialogQueue.length) {
+                const line = state.dialogQueue[state.dialogIndex];
+                setDialog(line.speaker, line.text);
+                if (line.highlight === 'right') highlightCharacter('right');
+                if (line.highlight === 'left') highlightCharacter('left');
+                state.dialogIndex++;
+                showOptions('continue');
+                dialogArrow.style.display = 'block';
+            } else {
+                // 队列播完
+                state.dialogQueue = [];
+                state.dialogIndex = 0;
+                dialogArrow.style.display = 'none';
+                if (state.phase === 'round_intro') {
+                    enterOptionsPhase();
+                } else if (state.phase === 'correct_reaction') {
+                    proceedToNextRound();
+                } else if (state.phase === 'wrong_reaction') {
+                    reenterOptions();
+                }
+            }
+        }
+
+        function enterOptionsPhase() {
+            if (state.gameOver) return;
+            state.phase = 'options';
+            showThreeOptions(state.currentOptions);
+            dialogArrow.style.display = 'none';
+            setDialog('艾段鞠 警官', '请选择你的反驳……');
+            showOptions(false);
+            optA.style.display = 'block';
+            optB.style.display = 'block';
+            optC.style.display = 'block';
+            optContinue.style.display = 'none';
+        }
+
+        function reenterOptions() {
+            if (state.gameOver) return;
+            state.phase = 'options';
+            showThreeOptions(state.currentOptions);
+            dialogArrow.style.display = 'none';
+            setDialog('艾段鞠 警官', '再次选择你的反驳……');
+            showOptions(false);
+            optA.style.display = 'block';
+            optB.style.display = 'block';
+            optC.style.display = 'block';
+            optContinue.style.display = 'none';
+        }
+
+        function selectOption(key) {
+            if (state.gameOver || state.phase !== 'options') return;
+            const opts = state.currentOptions;
+            const selected = opts.find(o => o.key === key);
+            if (!selected) return;
+
+            // 禁用所有选项
+            optA.disabled = true;
+            optB.disabled = true;
+            optC.disabled = true;
+
+            if (selected.correct) {
+                // 正确！
+                const btn = key === 'A' ? optA : key === 'B' ? optB : optC;
+                btn.classList.add('correct-flash');
+                triggerObjection();
+                shakeSuspect();
+                updateSuspectImg('shaken');
+                highlightCharacter('left');
+
+                const rd = roundData[state.currentRound - 1];
+                // 展示证物
+                if (selected.evidenceId) {
+                    setTimeout(() => showSingleEvidence(selected.evidenceId), 400);
+                }
+
+                state.dialogQueue = [
+                    { speaker: '艾段鞠 警官', text: '反对！' + rd.correctRebuttal, highlight: 'left' },
+                    { speaker: '嫌疑人 李某', text: '呃……！这……', highlight: 'right' }
+                ];
+                state.dialogIndex = 0;
+                state.phase = 'correct_reaction';
+                state.roundCompleted.add(state.currentRound);
+                state.currentOptions = null;
+
+                setTimeout(() => {
+                    playNextDialogLine();
+                    showOptions('continue');
+                    dialogArrow.style.display = 'block';
+                    optA.style.display = 'none';
+                    optB.style.display = 'none';
+                    optC.style.display = 'none';
+                    optContinue.style.display = 'block';
+                }, 500);
+
+            } else {
+                // 错误！
+                const btn = key === 'A' ? optA : key === 'B' ? optB : optC;
+                btn.classList.add('wrong-flash');
+                state.wrongCount++;
+                updateLives();
+
+                if (state.wrongCount >= state.maxWrong) {
+                    // 审讯失败
+                    setTimeout(() => {
+                        showEnding(false);
+                    }, 600);
+                    return;
+                }
+
+                const rd = roundData[state.currentRound - 1];
+                state.dialogQueue = [
+                    { speaker: '嫌疑人 李某', text: rd.wrongReaction + '（错误次数：' + state.wrongCount + '/' + state
+                            .maxWrong + '）', highlight: 'right' },
+                ];
+                state.dialogIndex = 0;
+                state.phase = 'wrong_reaction';
+                updateSuspectImg('normal');
+
+                setTimeout(() => {
+                    playNextDialogLine();
+                    showOptions('continue');
+                    dialogArrow.style.display = 'block';
+                    optA.style.display = 'none';
+                    optB.style.display = 'none';
+                    optC.style.display = 'none';
+                    optContinue.style.display = 'block';
+                }, 500);
+            }
+        }
+        window.selectOption = selectOption;
+
+        function proceedToNextRound() {
+            if (state.gameOver) return;
+            if (state.roundCompleted.size >= 9) {
+                // 全部完成！
+                setTimeout(() => showEnding(true), 300);
+                return;
+            }
+            state.currentRound++;
+            while (state.roundCompleted.has(state.currentRound) && state.currentRound <= 9) {
+                state.currentRound++;
+            }
+            if (state.currentRound > 9) {
+                setTimeout(() => showEnding(true), 300);
+                return;
+            }
+            updateRoundIndicator();
+            updateSuspectImg('normal');
+            state.phase = 'round_intro';
+            startRound(state.currentRound);
+            showOptions('continue');
+            dialogArrow.style.display = 'block';
+            optA.style.display = 'none';
+            optB.style.display = 'none';
+            optC.style.display = 'none';
+            optContinue.style.display = 'block';
+            optContinue.onclick = advanceDialog;
+        }
+
+        function advanceDialog() {
+            if (state.gameOver) return;
+            if (state.phase === 'intro') {
+                advanceIntro();
+                return;
+            }
+            if (state.dialogQueue.length > 0 && state.dialogIndex < state.dialogQueue.length) {
+                playNextDialogLine();
+                return;
+            }
+            if (state.phase === 'round_intro' && state.currentRound >= 1 && state.currentRound <= 9) {
+                enterOptionsPhase();
+                return;
+            }
+            if (state.phase === 'correct_reaction') {
+                proceedToNextRound();
+                return;
+            }
+            if (state.phase === 'wrong_reaction') {
+                reenterOptions();
+                return;
+            }
+        }
+        window.advanceDialog = advanceDialog;
+
+        // ==================== 初始化 ====================
+        function initGame() {
+            updateLives();
+            updateRoundIndicator();
+            updateSuspectImg('normal');
+            imgLeft.src = 'https://s41.ax1x.com/2026/07/22/pmc3cZV.png';
+            imgLeft.onerror = function() {
+                this.style.display = 'none';
+                fallbackLeft.style.display = 'flex';
+                fallbackLeft.innerHTML = '👮<br>艾段鞠<br>警官';
+            };
+            imgLeft.style.display = '';
+            fallbackLeft.style.display = 'none';
+            showOptions('start');
+            setDialog('女警 介绍', '点击下方按钮开始审讯...');
+            optContinue.textContent = '▶ 开始审讯';
+            optContinue.onclick = advanceDialog;
+            dialogArrow.style.display = 'none';
+            optA.style.display = 'none';
+            optB.style.display = 'none';
+            optC.style.display = 'none';
+            state.phase = 'intro';
+            state.introStep = 0;
+            state.currentRound = 0;
+            state.wrongCount = 0;
+            state.roundCompleted = new Set();
+            state.gameOver = false;
+            state.dialogQueue = [];
+            state.dialogIndex = 0;
+            state.currentOptions = null;
+        }
+
+        // 点击证物弹窗背景关闭
+        evidenceModal.addEventListener('click', function(e) {
+            if (e.target === evidenceModal) {
+                closeEvidenceModal();
+            }
+        });
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (state.gameOver && e.key === 'r') {
+                restartGame();
+                return;
+            }
+            if (evidenceModal.classList.contains('open')) {
+                if (e.key === 'Escape') closeEvidenceModal();
+                return;
+            }
+            if (endingOverlay.classList.contains('show')) return;
+            if (state.phase === 'options' && !state.gameOver) {
+                if (e.key === 'a' || e.key === 'A') selectOption('A');
+                if (e.key === 'b' || e.key === 'B') selectOption('B');
+                if (e.key === 'c' || e.key === 'C') selectOption('C');
+            }
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (optContinue.style.display !== 'none' && !state.gameOver &&
+                    state.phase !== 'options') {
+                    advanceDialog();
+                }
+            }
+            if (e.key === 'e' || e.key === 'E') {
+                if (!evidenceModal.classList.contains('open') && !endingOverlay.classList.contains('show')) {
+                    openEvidenceBrowser();
+                }
+            }
+        });
+
+        // 启动游戏
+        initGame();
+
+        console.log('⚖️ AI微短剧换脸侵权审讯游戏已就绪');
+        console.log('👮 玩家：艾段鞠警官 | 🕴️ 嫌疑人：李某');
+        console.log('📋 9轮审讯 | 3次错误机会 | 证物库可用');
+        console.log('⌨️ 快捷键：A/B/C选择选项 | Enter继续对话 | E打开证物库 | R重新开始');
+    })();
 </script>
 </body>
 </html>
